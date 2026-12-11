@@ -1,0 +1,17 @@
+name: Öneri
+description: Yeni bir özellik ya da iyileştirme fikri
+title: "[Öneri] "
+labels: ["öneri"]
+body:
+  - type: textarea
+    id: aciklama
+    attributes:
+      label: Fikrin ne?
+      description: Ne eklensin ya da ne değişsin? Hangi sorunu çözer?
+    validations:
+      required: true
+  - type: textarea
+    id: sistem
+    attributes:
+      label: Sistem
+      description: Uygulamadaki "Geri bildirim gönder" düğmesi bunu kendisi doldurur.
