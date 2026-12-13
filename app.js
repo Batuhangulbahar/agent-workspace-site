@@ -62,7 +62,22 @@
     return isNaN(d) ? '' : d.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
+  // Linux buttons stay hidden until some release actually carries the file.
+  function renderLinux(list, id, pattern) {
+    for (var i = 0; i < list.length; i++) {
+      var a = (list[i].assets || []).filter(function (x) { return pattern.test(x.name || ''); })[0];
+      if (a && /^https:\/\//.test(a.browser_download_url || '')) {
+        var el = document.getElementById(id);
+        el.href = a.browser_download_url;
+        el.hidden = false;
+        return;
+      }
+    }
+  }
+
   function renderDownload(list) {
+    renderLinux(list, 'download-deb', /\.deb$/i);
+    renderLinux(list, 'download-appimage', /\.AppImage$/i);
     var rel = list[0];
     if (!rel) return;
     var asset = (rel.assets || []).filter(function (a) { return /Setup.*\.exe$/i.test(a.name || ''); })[0];

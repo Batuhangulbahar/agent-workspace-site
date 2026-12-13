@@ -29,6 +29,8 @@
     <p class="lead">Görev panosu, gerçek terminaller ve canlı bir piksel ofis. Claude Code, Codex ve diğer ajanlar yan yana çalışır; her iş kendi klasöründe, sen sadece inceleyip birleştirirsin.</p>
     <div class="cta">
       <a id="download" class="btn primary" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">Windows için indir</a>
+      <a id="download-deb" class="btn" hidden>Linux (.deb)</a>
+      <a id="download-appimage" class="btn" hidden>Linux (AppImage)</a>
       <a class="btn" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases">Tüm sürümler</a>
     </div>
     <p id="dl-meta" class="meta">Windows 10/11 · 64-bit</p>
@@ -72,6 +74,7 @@
 
   <section id="kurulum" class="wrap block">
     <h2>Kurulum</h2>
+    <h3>Windows</h3>
     <ol class="steps">
       <li><strong>İndir.</strong> Yukarıdaki "Windows için indir" düğmesi kurulum dosyasını verir.</li>
       <li><strong>Çalıştır.</strong> İndirilen <code>Agent Workspace-Setup</code> dosyasını aç.</li>
@@ -81,9 +84,16 @@
       <li><strong>Kurulum sihirbazı.</strong> İlk açılışta uygulama Git, Node.js, Claude Code ve GitHub CLI'ı tek tıkla kurar; her biri için önce onayını ister.</li>
       <li><strong>Claude'a giriş yap.</strong> Claude Code kurulduktan sonra bir kez giriş yapman yeterli.</li>
     </ol>
+    <h3>Linux (64-bit)</h3>
+    <ul class="plain">
+      <li><strong>Ubuntu, Debian, Mint:</strong> <code>.deb</code> dosyasını indir, indirdiğin klasörde <code>sudo apt install ./agent-workspace-*.deb</code> çalıştır.</li>
+      <li><strong>Diğer dağıtımlar:</strong> AppImage'ı indir, <code>chmod +x Agent-Workspace-*.AppImage</code> de ve çalıştır (<code>libfuse2</code> gerekebilir). Ubuntu 23.10 ve sonrasında <code>.deb</code>'i kullan.</li>
+      <li>Git ve Node.js'i dağıtımının paket yöneticisiyle kur (ör. <code>sudo apt install git nodejs</code>); Claude Code'u sihirbaz kurar.</li>
+      <li>Linux sürümü yeni; sorun görürsen aşağıdan bildir.</li>
+    </ul>
     <h3>Gereksinimler</h3>
     <ul class="plain">
-      <li>Windows 10 veya 11 (64-bit)</li>
+      <li>Windows 10 veya 11 ya da güncel bir Linux dağıtımı (64-bit)</li>
       <li>İnternet bağlantısı</li>
       <li>Claude ajanlarını kullanmak için bir Claude hesabı</li>
     </ul>

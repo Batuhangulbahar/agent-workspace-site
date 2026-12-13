@@ -24,6 +24,7 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 18px;letter-spacin
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .cta.left{justify-content:flex-start;margin:16px 0}
 .btn{display:inline-block;padding:12px 22px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
+.btn[hidden]{display:none}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .btn.primary:hover{filter:brightness(1.08)}
