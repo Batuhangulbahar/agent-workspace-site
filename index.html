@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Workspace: yapay zekâ ajanlarını tek pencereden yönet</title>
 <meta name="description" content="Claude Code, Codex ve diğer kodlama ajanlarını tek pencereden yönet. Her görev kendi git worktree'sinde yürür, sen inceleyip birleştirirsin. Windows ve Linux.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0909">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Agent Workspace">
 <meta property="og:description" content="Ajanların çalışsın. Sen yönet.">
-<meta property="og:image" content="https://batuhangulbahar.github.io/agent-workspace-site/medya/paylasim.jpg">
+<meta property="og:image" content="https://batuhangulbahar.github.io/agent-workspace-site/medya/paylasim-gece.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico">
 <link rel="preload" href="font/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="medya/harita.webp" as="image">
 <link rel="stylesheet" href="style.css">
 <script>
-  // Sistem tercihi; kullanıcı düğmeyle değiştirdiyse onunki geçerli.
+  // Hareket: sistem tercihi; kullanıcı düğmeyle değiştirdiyse onunki geçerli.
+  // Film (yerinde duran pencere) yalnız hareket açıkken ve ekran yeterince yüksekken kurulur.
   (function (k) {
     var s = null;
     try { s = localStorage.getItem('aw-hareket'); } catch (e) { /* yok say */ }
     k.dataset.hareket = s === 'acik' || s === 'kapali' ? s : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'kapali' : 'acik';
+    k.dataset.film = k.dataset.hareket === 'acik' && innerHeight >= 540 ? 'var' : 'yok';
     k.classList.add('js');
   })(document.documentElement);
 </script>
@@ -30,7 +32,7 @@
 <a class="atla" href="#icerik">İçeriğe geç</a>
 
 <header class="ust">
-  <div class="en ust-ic">
+  <div class="ust-ic">
     <a class="marka" href="./"><img src="icon.png" alt="" width="28" height="28"><span>Agent Workspace</span></a>
     <nav class="ust-nav" aria-label="Sayfa bölümleri">
       <a href="#yakindan">Özellikler</a>
@@ -38,6 +40,10 @@
       <a href="#kurulum">Kurulum</a>
       <a href="#surum-notlari">Sürüm notları</a>
     </nav>
+    <button type="button" class="hareket-dugme" data-hareket-dugme hidden>
+      <svg class="i-oynat" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-dur" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      <span>Hareketi aç</span>
+    </button>
     <a class="dugme kucuk" href="#kurulum">İndir</a>
     <button id="menu-dugme" class="menu-dugme" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>
@@ -53,132 +59,219 @@
 </header>
 
 <main id="icerik">
-  <section class="acilis en">
-    <h1>Ajanların çalışsın. <br>Sen yönet.</h1>
-    <p class="giris">Claude Code, Codex ve diğer kodlama ajanlarını tek pencereden yönet. Her iş kendi klasöründe yürür, sen inceleyip birleştirirsin.</p>
-    <div class="eylem">
-      <a id="download" class="dugme" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">Windows için indir</a>
-      <a class="ok" href="#kurulum" data-kurulum="1">Linux için indir</a>
-    </div>
-    <p id="dl-meta" class="kucuk-yazi">Windows 10/11, 64-bit</p>
-
-    <figure class="sahne">
-      <div class="pencere">
-        <video src="medya/ofis.mp4" poster="medya/ofis.webp" width="1600" height="1000" muted loop playsinline preload="none" aria-label="Uygulamanın Ofis görünümü: ajanlar piksel bir ofiste masalarına yürüyüp çalışıyor, yanda ekip akışı var."></video>
+  <!-- Film: önce ofis, sonra yerinde duran tek uygulama penceresi; yanındaki metin kayar, sağdaki görüntü değişir.
+       Hareket kapalıyken pencere kurulmaz, her adım kendi duran görüntüsünü gösterir. -->
+  <div id="film" class="film">
+    <div class="ray">
+    <div class="sahne">
+      <div class="isik" aria-hidden="true"></div>
+      <div class="pencere" aria-hidden="true">
+        <div class="kat" data-kat="plan"><img alt="" data-src="medya/plan.webp"></div>
+        <div class="kat" data-kat="pano"><canvas width="1400" height="875"></canvas></div>
+        <div class="kat" data-kat="terminal"><video src="medya/terminal.mp4" data-poster="medya/terminal.webp" muted loop playsinline preload="none"></video></div>
+        <div class="kat" data-kat="canli"><video src="medya/canli.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="kat" data-kat="hafiza"><img alt="" data-src="medya/hafiza.webp"></div>
       </div>
-      <button type="button" class="hareket-dugme" data-hareket-dugme hidden>
-        <svg class="i-oynat" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-dur" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-        <span>Hareketi aç</span>
-      </button>
-    </figure>
-    <p class="sahne-alt">Ofis görünümü. Ajanlar masalarında çalışır, komut çalıştırırken sunucu odasına yürür, boşken mutfakta takılır.</p>
-  </section>
-
-  <section id="yakindan" class="bolum">
-    <div class="en"><h2>Yakından bak.</h2></div>
-    <div id="galeri" class="galeri" tabindex="0" role="region" aria-label="Özellik galerisi, yana kaydırılır">
-      <ul class="ray">
-        <li class="kart">
-          <h3>Hedefi yaz, plan gelsin.</h3>
-          <p>Patron projene bakar, işi görevlere böler ve her birini uygun ajana verir. Planı sen onaylayınca ekip işe başlar.</p>
-          <div class="kart-resim"><img src="medya/plan.webp" width="1600" height="1000" alt="Patron'un hazırladığı plan: dört görev, her birinin yanında seçili çalışan ve Onayla ve başlat düğmesi." loading="lazy"></div>
-        </li>
-        <li class="kart">
-          <h3>Gerçek terminaller, yan yana.</h3>
-          <p>Claude Code, Codex, PowerShell ya da istediğin bir komut. Hepsini aynı ekranda, canlı izlersin.</p>
-          <div class="kart-resim"><video src="medya/terminal.mp4" poster="medya/terminal.webp" width="1600" height="1000" muted loop playsinline preload="none" aria-label="Üç ajan ayrı terminallerde aynı anda kod yazıyor."></video></div>
-        </li>
-        <li class="kart">
-          <h3>Yazılan satırı anında gör.</h3>
-          <p>Canlı İzle, bir ajanın o an yazdığı dosyayı açar. Değişen satırlar vurgulanır, ajan başka dosyaya geçince o da geçer.</p>
-          <div class="kart-resim"><video src="medya/canli.mp4" poster="medya/canli.webp" width="1600" height="1000" muted loop playsinline preload="none" aria-label="Canlı İzle penceresinde sepet.js dosyası satır satır yazılıyor."></video></div>
-        </li>
-        <li class="kart">
-          <h3>Bir kez söyle, ekip hatırlasın.</h3>
-          <p>Tercihler, kararlar, kurallar ve dersler hafızada durur. Kimi bütün ekibe, kimi tek bir ajana ait. Her görev bunlarla başlar.</p>
-          <div class="kart-resim"><img src="medya/hafiza.webp" width="1600" height="1000" alt="Hafıza ekranı: karar, kural, ders ve bilgi olarak ayrılmış kayıtlar." loading="lazy"></div>
-        </li>
-      </ul>
-    </div>
-    <div class="en galeri-alt">
-      <button type="button" class="yuvarlak" data-hareket-dugme aria-label="Hareketi aç" hidden>
-        <svg class="i-oynat" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-dur" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-      </button>
-      <div id="galeri-secici" class="secici" style="--n:4" role="group" aria-label="Özellik seç">
+      <canvas id="beyin" class="beyin" aria-hidden="true"></canvas>
+      <div id="pano-secici" class="secici sarici" style="--n:4" role="group" aria-label="Görevin aşaması">
         <span class="secici-top" aria-hidden="true"></span>
-        <button type="button">Plan</button><button type="button">Terminal</button><button type="button">Canlı</button><button type="button">Hafıza</button>
-      </div>
-      <div class="oklar">
-        <button id="galeri-geri" type="button" class="yuvarlak" aria-label="Önceki özellik"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m14.5 6-6 6 6 6"/></svg></button>
-        <button id="galeri-ileri" type="button" class="yuvarlak" aria-label="Sonraki özellik"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m9.5 6 6 6-6 6"/></svg></button>
+        <button type="button">Bekleyen</button><button type="button">Çalışan</button><button type="button">İncelemede</button><button type="button">Biten</button>
       </div>
     </div>
-  </section>
+    </div>
 
-  <section id="akis" class="bolum gri">
-    <div class="en orta">
-      <h2>Bir iş, baştan sona.</h2>
-      <p class="giris">Kaydırıcıyı sürükle, panonun nasıl ilerlediğini gör. Yönetici açık olduğu için görevleri kendisi başlatıyor ve onaylananları birleştiriyor.</p>
-      <div id="pano-secici" class="secici genis" style="--n:4" role="group" aria-label="Görevin aşaması">
-        <span class="secici-top" aria-hidden="true"></span>
-        <button type="button">Bekleyen</button><button type="button">Çalışan</button><button type="button">İnceleme</button><button type="button">Biten</button>
+    <!-- Ofis: ilk sahne. Dururken bütün ofis yazının yanında; odaya girince harita gibi ekranı kaplar. Kaydırınca kararır, yerini pencere alır. -->
+    <section id="ofis" class="ofis">
+      <div class="karsila">
+      <h1>Ajanların <br>çalışsın. <br>Sen yönet.</h1>
+      <p class="giris">Claude Code, Codex ve diğer kodlama ajanlarını tek pencereden yönet. Her iş kendi klasöründe yürür, sen inceleyip birleştirirsin.</p>
+      <div class="eylem">
+        <a id="download" class="dugme" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">Windows için indir</a>
+        <a class="ok" href="#kurulum" data-kurulum="1">Linux için indir</a>
       </div>
-      <div class="pencere pano"><img id="pano-resim" src="medya/pano/00.webp" width="1400" height="875" alt="Görev panosu: Bekleyen, Çalışan, İncelemede ve Biten sütunları. Seçilen aşama aşağıda anlatılıyor."></div>
-      <div id="pano-metin" class="pano-metin" aria-live="polite">
-        <p class="acik"><strong>Dört görev sırada.</strong> Her birinin çalışanı belli. Testler, sepet kodu bitmeden başlamaz.</p>
-        <p><strong>Üç ajan aynı anda çalışıyor.</strong> Her görev kendi git worktree'sinde. Ana kodun olduğu gibi duruyor.</p>
-        <p><strong>Patron değişiklikleri inceliyor.</strong> Sen de diff'i açıp bakabilir, birleştirebilir ya da atabilirsin.</p>
-        <p><strong>Hepsi ana kodda.</strong> Takılan bir iş olsaydı Yönetici onu bekletip sana haber verirdi.</p>
+      <p id="dl-meta" class="kucuk-yazi">Windows 10/11, 64-bit</p>
+      </div>
+      <div class="ofis-ic">
+    <div id="harita-kap" class="harita-kap" tabindex="0" role="group" aria-label="Ofis haritası. Ok tuşlarıyla gez, artı ve eksiyle yakınlaş ya da uzaklaş, Escape ile bütün ofise dön.">
+      <div class="alan" aria-hidden="true"></div>
+      <div id="harita" class="harita">
+        <video src="medya/harita.mp4" poster="medya/harita.webp" width="1536" height="1152" muted loop playsinline preload="none" aria-label="Uygulamanın Ofis görünümü: ajanlar piksel bir ofiste çalışma alanı, toplantı odası, mutfak ve sunucu odası arasında yürüyor."></video>
+        <i class="oda-iz" style="left:0;top:0;width:640px;height:720px"></i>
+        <i class="oda-iz" style="left:640px;top:0;width:320px;height:280px"></i>
+        <i class="oda-iz" style="left:640px;top:280px;width:320px;height:240px"></i>
+        <i class="oda-iz" style="left:640px;top:520px;width:320px;height:200px"></i>
+      </div>
+      <p id="ipucu" class="ipucu cam" aria-hidden="true">Ofisi tut ve gez</p>
+      <div id="levhalar" class="levhalar" aria-live="polite">
+        <article class="levha">
+          <h2>Herkes kendi masasında.</h2>
+          <p>Ajanlar burada çalışır. Claude Code, Codex, PowerShell ya da istediğin bir komut, hepsi gerçek bir terminalde açılır.</p>
+          <a class="ok" href="#terminaller">Terminalleri gör</a>
+          <button class="levha-kapat" type="button" aria-label="Bütün ofise dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </article>
+        <article class="levha">
+          <h2>Önce plan, sonra iş.</h2>
+          <p>Hedefi yazarsın. Patron onu görevlere böler ve her birini uygun ajana verir. Sen onaylamadan kimse işe başlamaz.</p>
+          <a class="ok" href="#yakindan">Planı gör</a>
+          <button class="levha-kapat" type="button" aria-label="Bütün ofise dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </article>
+        <article class="levha">
+          <h2>İş yokken mutfakta.</h2>
+          <p>Boştaki ajanlar burada takılır. Zamanlanmış bir görev kurduysan, vakti gelince iş kendiliğinden başlar.</p>
+          <a class="ok" href="#ekip">Zamanlanmış görevleri gör</a>
+          <button class="levha-kapat" type="button" aria-label="Bütün ofise dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </article>
+        <article class="levha">
+          <h2>Komutlar burada döner.</h2>
+          <p>Bir ajan komut çalıştırırken sunucu odasına yürür. Testler de birleştirmeden önce çalışır.</p>
+          <a class="ok" href="#akis">Bir işin yolunu izle</a>
+          <button class="levha-kapat" type="button" aria-label="Bütün ofise dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m7 7 10 10M17 7 7 17"/></svg></button>
+        </article>
       </div>
     </div>
-  </section>
+    <div class="kumanda">
+      <div id="odalar" class="odalar cam" role="group" aria-label="Oda seç">
+        <span class="odalar-top" aria-hidden="true"></span>
+        <button type="button" aria-pressed="false">Çalışma<span class="uzun"> alanı</span></button><button type="button" aria-pressed="false">Toplantı</button><button type="button" aria-pressed="false">Mutfak</button><button type="button" aria-pressed="false">Sunucu</button>
+      </div>
+      <div class="araclar">
+        <div class="yakinlik cam" role="group" aria-label="Yakınlık">
+          <button id="uzaklas" type="button" aria-label="Uzaklaş"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="M6 12h12"/></svg></button>
+          <button id="yakinlas" type="button" aria-label="Yakınlaş"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="M6 12h12M12 6v12"/></svg></button>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
 
-  <section class="bolum">
+    <section id="yakindan" class="vurus ilk ters" data-vurus="plan">
+      <div class="metin">
+        <h2>Hedefi yaz, plan gelsin.</h2>
+        <p>Patron projene bakar, işi görevlere böler ve her birini uygun ajana verir. Planı sen onaylayınca ekip işe başlar.</p>
+      </div>
+      <figure class="kare" style="--s:1.08;--x:.05;--y:.06"><img src="medya/plan.webp" width="1600" height="1000" loading="lazy" alt="Patron'un hazırladığı plan: dört görev, her birinin yanında seçili çalışan ve Onayla ve başlat düğmesi."></figure>
+    </section>
+
+    <section id="akis" class="pano">
+      <div class="vurus pano-bas" data-vurus="pano">
+        <div class="metin">
+          <h2>Bir iş, baştan sona.</h2>
+          <p>Yönetici açıkken görevleri kendisi başlatır, onaylananları birleştirir. <span class="yalniz-film">Kaydırdıkça pano ilerler, geri kaydırınca geri gider.</span></p>
+        </div>
+      </div>
+      <article class="vurus" data-vurus="0">
+        <div class="metin">
+          <h3>Dört görev sırada.</h3>
+          <p>Her birinin çalışanı belli. Testler, sepet kodu bitmeden başlamaz.</p>
+        </div>
+        <figure class="kare sutun" style="--x:.0657"><img src="medya/pano/00.webp" width="1400" height="875" loading="lazy" alt="Panonun Bekleyen sütununda dört görev."></figure>
+      </article>
+      <article class="vurus" data-vurus="1">
+        <div class="metin">
+          <h3>Üç ajan aynı anda çalışıyor.</h3>
+          <p>Her görev kendi git worktree'sinde. Ana kodun olduğu gibi duruyor.</p>
+        </div>
+        <figure class="kare sutun" style="--x:.2976"><img src="medya/pano/04.webp" width="1400" height="875" loading="lazy" alt="Panonun Çalışan sütununda üç görev."></figure>
+      </article>
+      <article class="vurus uzun" data-vurus="2">
+        <div class="metin">
+          <h3>Patron değişiklikleri inceliyor.</h3>
+          <p>Sen de diff'i açıp bakabilir, birleştirebilir ya da atabilirsin.</p>
+        </div>
+        <figure class="kare sutun" style="--x:.5297"><img src="medya/pano/09.webp" width="1400" height="875" loading="lazy" alt="Panonun İncelemede sütununda üç görev; Patron inceliyor."></figure>
+      </article>
+      <article class="vurus" data-vurus="3">
+        <div class="metin">
+          <h3>Hepsi ana kodda.</h3>
+          <p>Takılan bir iş olsaydı Yönetici onu bekletip sana haber verirdi.</p>
+        </div>
+        <figure class="kare sutun" style="--x:.7617"><img src="medya/pano/20.webp" width="1400" height="875" loading="lazy" alt="Panonun Biten sütununda dört görev."></figure>
+      </article>
+    </section>
+
+    <section id="terminaller" class="vurus" data-vurus="terminal">
+      <div class="metin">
+        <h2>Gerçek terminaller, yan yana.</h2>
+        <p>Claude Code, Codex, PowerShell ya da istediğin bir komut. Hepsini aynı ekranda, canlı izlersin.</p>
+      </div>
+      <figure class="kare" style="--s:1.08;--x:.05;--y:.07"><img src="medya/terminal.webp" width="1600" height="1000" loading="lazy" alt="Üç ajan ayrı terminallerde aynı anda kod yazıyor."></figure>
+    </section>
+
+    <section class="vurus ters" data-vurus="canli">
+      <div class="metin">
+        <h2>Yazılan satırı anında gör.</h2>
+        <p>Ofiste bir ajana tıkla, Canlı izle'ye bas. O an yazdığı dosya açılır ve kod sen bakarken satır satır gelir.</p>
+      </div>
+      <div class="cift">
+        <figure class="kare" style="--s:1.28;--x:.109;--y:.03"><img src="medya/canli.webp" width="1600" height="1000" loading="lazy" alt="Canlı İzle penceresinde sepet.js dosyası, yeni yazılan satırlar vurgulu."></figure>
+        <img class="ilisik" src="medya/canli-kart.webp" width="760" height="640" loading="lazy" alt="Ofiste Yazılımcı'ya tıklanınca açılan kart: görevi, Canlı izle ve Terminale geç düğmeleri.">
+      </div>
+    </section>
+
+    <section id="hafiza" class="vurus beyinli" data-vurus="beyin">
+      <div class="metin">
+        <h2>Bir kez söyle, ekip hatırlasın.</h2>
+        <p>Tercihler, kararlar, kurallar ve dersler ortak hafızada toplanır. Her görev bunlarla başlar.</p>
+      </div>
+      <figure class="beyin-kare"><canvas id="beyin-duran" class="beyin" role="img" aria-label="Çizim: hafızadaki altı kayıt bir beynin bölgelerini aydınlatıyor, ışık Yazılımcı, Testçi ve İnceleyici'ye iniyor."></canvas></figure>
+    </section>
+
+    <section class="vurus son-vurus" data-vurus="hafiza">
+      <div class="metin">
+        <h3>Hepsi açık bir liste.</h3>
+        <p>Kimi kayıt bütün ekibe, kimi tek bir ajana ait. İstediğini düzenler, istediğini silersin.</p>
+      </div>
+      <figure class="kare" style="--s:1.38;--x:.052;--y:.08"><img src="medya/hafiza.webp" width="1600" height="1000" loading="lazy" alt="Hafıza ekranı: karar, kural, ders ve bilgi olarak ayrılmış kayıtlar."></figure>
+    </section>
+  </div>
+
+  <section id="ekip" class="bolum zincir">
     <div class="en">
       <h2>Tek ajan yetmediğinde.</h2>
-      <div class="doseme">
-        <article class="tas zincir">
-          <div>
-            <h3>Ajan zinciri</h3>
-            <p>Bir görevde üç uzman sırayla çalışır. Her biri öncekinin işini devralır.</p>
-          </div>
-          <ol class="zincir-sira">
-            <li><img src="medya/karakter/yazilimci.png" alt="" width="96" height="96"><span>Yazılımcı</span></li>
-            <li><img src="medya/karakter/testci.png" alt="" width="96" height="96"><span>Testçi</span></li>
-            <li><img src="medya/karakter/inceleyici.png" alt="" width="96" height="96"><span>İnceleyici</span></li>
-          </ol>
-        </article>
-        <article class="tas">
-          <h3>Test ve önizleme</h3>
-          <p>Testler birleştirmeden önce çalışır. Önizleme paneli sonucu uygulamanın içinde gösterir.</p>
-        </article>
-        <article class="tas">
-          <h3>Zamanlanmış görevler</h3>
-          <p>Bir kez kur, iş zamanı gelince kendiliğinden başlasın.</p>
-        </article>
-        <article class="tas">
-          <h3>GitHub</h3>
-          <p>Issue'ları görev olarak içe aktar. Biten işi pull request olarak aç.</p>
-        </article>
-      </div>
+      <ol class="zincir-sira">
+        <li><img src="medya/karakter/yazilimci.png" alt="" width="160" height="160"><span>Yazılımcı</span></li>
+        <li><img src="medya/karakter/testci.png" alt="" width="160" height="160"><span>Testçi</span></li>
+        <li><img src="medya/karakter/inceleyici.png" alt="" width="160" height="160"><span>İnceleyici</span></li>
+      </ol>
+      <dl class="ozellikler">
+        <div class="genis">
+          <dt>Ajan zinciri</dt>
+          <dd>Bir görevde üç uzman sırayla çalışır. Her biri öncekinin işini devralır.</dd>
+        </div>
+        <div>
+          <dt>Test ve önizleme</dt>
+          <dd>Testler birleştirmeden önce çalışır. Önizleme paneli sonucu uygulamanın içinde gösterir.</dd>
+        </div>
+        <div>
+          <dt>Zamanlanmış görevler</dt>
+          <dd>Bir kez kur, iş zamanı gelince kendiliğinden başlasın.</dd>
+        </div>
+        <div>
+          <dt>GitHub</dt>
+          <dd>Issue'ları görev olarak içe aktar. Biten işi pull request olarak aç.</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
-  <section class="bolum gizlilik">
-    <div class="en orta">
+  <section class="gizlilik">
+    <div class="en">
       <h2>Arada bizim sunucumuz yok.</h2>
       <p class="giris">Görevlerin, hafızan ve çalışma klasörlerin kendi bilgisayarında durur. Uygulama bize hiçbir şey göndermez. Ajanlar ise, örneğin Claude Code, kendi hizmetlerine bağlanır.</p>
     </div>
   </section>
 
-  <section id="kurulum" class="bolum gri">
-    <div class="en dar">
-      <h2>Kurulum</h2>
-      <div id="kurulum-secici" class="secici" style="--n:2" role="group" aria-label="İşletim sistemi">
-        <span class="secici-top" aria-hidden="true"></span>
-        <button type="button">Windows</button><button type="button">Linux</button>
+  <section id="kurulum" class="bolum">
+    <div class="en ikili">
+      <div class="ikili-bas">
+        <h2>Kurulum</h2>
+        <div id="kurulum-secici" class="secici" style="--n:2" role="group" aria-label="İşletim sistemi">
+          <span class="secici-top" aria-hidden="true"></span>
+          <button type="button">Windows</button><button type="button">Linux</button>
+        </div>
+        <p class="gerek">Gerekenler: 64-bit Windows 10/11 ya da güncel bir Linux dağıtımı, internet bağlantısı ve Claude ajanları için bir Claude hesabı.</p>
       </div>
-
+      <div>
       <div id="kur-windows">
         <h3 class="gizli">Windows</h3>
         <ol class="adimlar">
@@ -234,21 +327,22 @@
         </ol>
         <p class="kucuk-yazi">Linux sürümü yeni. Sorun görürsen <a href="#geri-bildirim">bize bildir</a>.</p>
       </div>
-
-      <p class="gerek">Gerekenler: 64-bit Windows 10/11 ya da güncel bir Linux dağıtımı, internet bağlantısı ve Claude ajanları için bir Claude hesabı.</p>
+      </div>
     </div>
   </section>
 
   <section id="surum-notlari" class="bolum">
-    <div class="en dar">
-      <h2>Sürüm notları</h2>
+    <div class="en ikili">
+      <div class="ikili-bas">
+        <h2>Sürüm notları</h2>
+        <p><a class="ok" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases">Bütün sürümler</a></p>
+      </div>
       <div id="releases" aria-live="polite"><p class="soluk">Yükleniyor…</p></div>
-      <p><a class="ok" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases">Bütün sürümler</a></p>
     </div>
   </section>
 
-  <section id="geri-bildirim" class="bolum son">
-    <div class="en orta">
+  <section id="geri-bildirim" class="son">
+    <div class="en">
       <h2>Aklında ne var?</h2>
       <p class="giris">Hata ya da fikir, ikisi de işe yarar. Uygulamadaki "Geri bildirim gönder" düğmesi sürüm bilgisini kendisi ekler. Buradan yazmak için GitHub hesabın olmalı.</p>
       <div class="eylem">
@@ -265,6 +359,7 @@
     <p>© <span id="year">2026</span> Agent Workspace</p>
   </div>
 </footer>
+<script src="beyin.js"></script>
 <script src="hareket.js"></script>
 <script src="app.js"></script>
 </body>
