@@ -62,14 +62,12 @@
     return isNaN(d) ? '' : d.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
-  // Linux buttons stay hidden until some release actually carries the file.
+  // Linux buttons open the releases page until a release actually carries the file.
   function renderLinux(list, id, pattern) {
     for (var i = 0; i < list.length; i++) {
       var a = (list[i].assets || []).filter(function (x) { return pattern.test(x.name || ''); })[0];
       if (a && /^https:\/\//.test(a.browser_download_url || '')) {
-        var el = document.getElementById(id);
-        el.href = a.browser_download_url;
-        el.hidden = false;
+        document.getElementById(id).href = a.browser_download_url;
         return;
       }
     }
@@ -82,19 +80,21 @@
     if (!rel) return;
     var asset = (rel.assets || []).filter(function (a) { return /Setup.*\.exe$/i.test(a.name || ''); })[0];
     if (!asset || !/^https:\/\//.test(asset.browser_download_url || '')) return;
-    document.getElementById('download').href = asset.browser_download_url;
+    [document.getElementById('download'), document.querySelector('[data-indir=windows]')].forEach(function (el) {
+      el.href = asset.browser_download_url;
+    });
     var mb = Math.round((asset.size || 0) / 1048576);
-    document.getElementById('dl-meta').textContent = rel.tag_name + (mb ? ' · ' + mb + ' MB' : '') + ' · Windows 10/11';
+    document.getElementById('dl-meta').textContent = 'Sürüm ' + String(rel.tag_name).replace(/^v/, '') + (mb ? ', ' + mb + ' MB' : '') + '. Windows 10/11, 64-bit.';
   }
 
   function renderNotes(list) {
     var box = document.getElementById('releases');
-    if (!list.length) { box.innerHTML = '<p class="muted">Henüz yayınlanmış sürüm yok.</p>'; return; }
-    box.innerHTML = list.map(function (r) {
+    if (!list.length) { box.innerHTML = '<p class="soluk">Henüz yayınlanmış sürüm yok.</p>'; return; }
+    box.innerHTML = list.map(function (r, i) {
       var body = (r.body || '').trim();
-      return '<article class="rel"><h3>' + esc(r.name || r.tag_name) +
-        ' <time datetime="' + esc(r.published_at || '') + '">' + esc(fmtDate(r.published_at)) + '</time></h3>' +
-        (body ? md(body) : '<p class="muted">Sürüm notu yok.</p>') + '</article>';
+      return '<details class="surum"' + (i ? '' : ' open') + '><summary><strong>' + esc(r.name || r.tag_name) +
+        '</strong> <time datetime="' + esc(r.published_at || '') + '">' + esc(fmtDate(r.published_at)) + '</time></summary><div class="surum-ic">' +
+        (body ? md(body) : '<p>Sürüm notu yok.</p>') + '</div></details>';
     }).join('');
   }
 

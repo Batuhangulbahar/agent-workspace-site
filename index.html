@@ -3,136 +3,269 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Workspace — yapay zekâ ajanlarını tek ekrandan yönet</title>
-<meta name="description" content="Claude Code, Codex ve terminal komutlarını görev panosundan yönet; her görev kendi git worktree'sinde çalışsın.">
+<title>Agent Workspace: yapay zekâ ajanlarını tek pencereden yönet</title>
+<meta name="description" content="Claude Code, Codex ve diğer kodlama ajanlarını tek pencereden yönet. Her görev kendi git worktree'sinde yürür, sen inceleyip birleştirirsin. Windows ve Linux.">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent Workspace">
+<meta property="og:description" content="Ajanların çalışsın. Sen yönet.">
+<meta property="og:image" content="https://batuhangulbahar.github.io/agent-workspace-site/medya/paylasim.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico">
+<link rel="preload" href="font/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>
+  // Sistem tercihi; kullanıcı düğmeyle değiştirdiyse onunki geçerli.
+  (function (k) {
+    var s = null;
+    try { s = localStorage.getItem('aw-hareket'); } catch (e) { /* yok say */ }
+    k.dataset.hareket = s === 'acik' || s === 'kapali' ? s : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'kapali' : 'acik';
+    k.classList.add('js');
+  })(document.documentElement);
+</script>
 </head>
 <body>
-<a class="skip" href="#icerik">İçeriğe geç</a>
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32"><span>Agent Workspace</span></a>
-    <nav aria-label="Ana gezinme">
-      <a href="#ozellikler">Özellikler</a>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+
+<header class="ust">
+  <div class="en ust-ic">
+    <a class="marka" href="./"><img src="icon.png" alt="" width="28" height="28"><span>Agent Workspace</span></a>
+    <nav class="ust-nav" aria-label="Sayfa bölümleri">
+      <a href="#yakindan">Özellikler</a>
+      <a href="#akis">Nasıl çalışır</a>
       <a href="#kurulum">Kurulum</a>
       <a href="#surum-notlari">Sürüm notları</a>
-      <a href="#geri-bildirim">Geri bildirim</a>
     </nav>
+    <a class="dugme kucuk" href="#kurulum">İndir</a>
+    <button id="menu-dugme" class="menu-dugme" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>
+    </button>
   </div>
+  <nav id="menu" class="menu" aria-label="Menü">
+    <a href="#yakindan">Özellikler</a>
+    <a href="#akis">Nasıl çalışır</a>
+    <a href="#kurulum">Kurulum</a>
+    <a href="#surum-notlari">Sürüm notları</a>
+    <a href="#geri-bildirim">Geri bildirim</a>
+  </nav>
 </header>
 
 <main id="icerik">
-  <section class="hero wrap">
-    <h1>Yapay zekâ kodlama ajanlarını tek ekrandan yönet</h1>
-    <p class="lead">Görev panosu, gerçek terminaller ve canlı bir piksel ofis. Claude Code, Codex ve diğer ajanlar yan yana çalışır; her iş kendi klasöründe, sen sadece inceleyip birleştirirsin.</p>
-    <div class="cta">
-      <a id="download" class="btn primary" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">Windows için indir</a>
-      <a id="download-deb" class="btn" hidden>Linux (.deb)</a>
-      <a id="download-appimage" class="btn" hidden>Linux (AppImage)</a>
-      <a class="btn" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases">Tüm sürümler</a>
+  <section class="acilis en">
+    <h1>Ajanların çalışsın. <br>Sen yönet.</h1>
+    <p class="giris">Claude Code, Codex ve diğer kodlama ajanlarını tek pencereden yönet. Her iş kendi klasöründe yürür, sen inceleyip birleştirirsin.</p>
+    <div class="eylem">
+      <a id="download" class="dugme" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">Windows için indir</a>
+      <a class="ok" href="#kurulum" data-kurulum="1">Linux için indir</a>
     </div>
-    <p id="dl-meta" class="meta">Windows 10/11 · 64-bit</p>
+    <p id="dl-meta" class="kucuk-yazi">Windows 10/11, 64-bit</p>
+
+    <figure class="sahne">
+      <div class="pencere">
+        <video src="medya/ofis.mp4" poster="medya/ofis.webp" width="1600" height="1000" muted loop playsinline preload="none" aria-label="Uygulamanın Ofis görünümü: ajanlar piksel bir ofiste masalarına yürüyüp çalışıyor, yanda ekip akışı var."></video>
+      </div>
+      <button type="button" class="hareket-dugme" data-hareket-dugme hidden>
+        <svg class="i-oynat" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-dur" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        <span>Hareketi aç</span>
+      </button>
+    </figure>
+    <p class="sahne-alt">Ofis görünümü. Ajanlar masalarında çalışır, komut çalıştırırken sunucu odasına yürür, boşken mutfakta takılır.</p>
   </section>
 
-  <section id="ozellikler" class="wrap block">
-    <h2>Özellikler</h2>
-    <div class="grid">
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg>
-        <h3>Görev panosu ve worktree</h3>
-        <p>Bekleyen, çalışan, incelemede, biten. Her görev kendi git worktree'sinde çalışır; ana kodun bozulmaz. Değişikliği diff olarak görür, birleştirir ya da atarsın.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></svg>
-        <h3>Gerçek terminaller</h3>
-        <p>Claude Code, Codex, PowerShell ya da herhangi bir komut; gerçek terminallerde yan yana, canlı olarak.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
-        <h3>Patron: planlama ve inceleme</h3>
-        <p>Hedefi yazarsın; Patron işi böler, ekibe dağıtır ve birleştirmeden önce sonucu inceler.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 12h2M14.5 12h2"/></svg>
-        <h3>Ajan zinciri</h3>
-        <p>Bir görevde Yazılımcı, Testçi ve İnceleyici sırayla çalışır; her biri öncekinin işini devralır.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l9-6 9 6v10z"/><path d="M9 20v-6h6v6"/></svg>
-        <h3>2D piksel ofis</h3>
-        <p>Ajanlar masalarında çalışır, komut çalıştırırken sunucu odasına yürür, boşken mutfakta takılır.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-        <h3>Otomatik test, önizleme, zamanlama</h3>
-        <p>Birleştirmeden önce testler çalışır, önizleme paneli sonucu gösterir, zamanlanmış görevler işi kendiliğinden başlatır.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        <h3>Canlı İzle</h3>
-        <p>Bir ajana tıkla, o an yazdığı dosyayı canlı gör. Değişen satırlar vurgulanır; ajan başka dosyaya geçince takip eder.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
-        <h3>Ekip hafızası</h3>
-        <p>Tercih, bilgi, karar, ders ve kurallar kayıt olarak saklanır. Kimi bütün ekibe, kimi tek bir ajana özel; her görev bunlarla başlar.</p>
-      </article>
-      <article class="card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4M9 13v2M15 13v2"/></svg>
-        <h3>Yönetici</h3>
-        <p>Anahtarı aç, pano kendini yönetsin: görevleri başlatır, incelemeye alır, Patron onaylayınca birleştirir; takılanı bekletip sana haber verir.</p>
-      </article>
+  <section id="yakindan" class="bolum">
+    <div class="en"><h2>Yakından bak.</h2></div>
+    <div id="galeri" class="galeri" tabindex="0" role="region" aria-label="Özellik galerisi, yana kaydırılır">
+      <ul class="ray">
+        <li class="kart">
+          <h3>Hedefi yaz, plan gelsin.</h3>
+          <p>Patron projene bakar, işi görevlere böler ve her birini uygun ajana verir. Planı sen onaylayınca ekip işe başlar.</p>
+          <div class="kart-resim"><img src="medya/plan.webp" width="1600" height="1000" alt="Patron'un hazırladığı plan: dört görev, her birinin yanında seçili çalışan ve Onayla ve başlat düğmesi." loading="lazy"></div>
+        </li>
+        <li class="kart">
+          <h3>Gerçek terminaller, yan yana.</h3>
+          <p>Claude Code, Codex, PowerShell ya da istediğin bir komut. Hepsini aynı ekranda, canlı izlersin.</p>
+          <div class="kart-resim"><video src="medya/terminal.mp4" poster="medya/terminal.webp" width="1600" height="1000" muted loop playsinline preload="none" aria-label="Üç ajan ayrı terminallerde aynı anda kod yazıyor."></video></div>
+        </li>
+        <li class="kart">
+          <h3>Yazılan satırı anında gör.</h3>
+          <p>Canlı İzle, bir ajanın o an yazdığı dosyayı açar. Değişen satırlar vurgulanır, ajan başka dosyaya geçince o da geçer.</p>
+          <div class="kart-resim"><video src="medya/canli.mp4" poster="medya/canli.webp" width="1600" height="1000" muted loop playsinline preload="none" aria-label="Canlı İzle penceresinde sepet.js dosyası satır satır yazılıyor."></video></div>
+        </li>
+        <li class="kart">
+          <h3>Bir kez söyle, ekip hatırlasın.</h3>
+          <p>Tercihler, kararlar, kurallar ve dersler hafızada durur. Kimi bütün ekibe, kimi tek bir ajana ait. Her görev bunlarla başlar.</p>
+          <div class="kart-resim"><img src="medya/hafiza.webp" width="1600" height="1000" alt="Hafıza ekranı: karar, kural, ders ve bilgi olarak ayrılmış kayıtlar." loading="lazy"></div>
+        </li>
+      </ul>
+    </div>
+    <div class="en galeri-alt">
+      <button type="button" class="yuvarlak" data-hareket-dugme aria-label="Hareketi aç" hidden>
+        <svg class="i-oynat" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-dur" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <div id="galeri-secici" class="secici" style="--n:4" role="group" aria-label="Özellik seç">
+        <span class="secici-top" aria-hidden="true"></span>
+        <button type="button">Plan</button><button type="button">Terminal</button><button type="button">Canlı</button><button type="button">Hafıza</button>
+      </div>
+      <div class="oklar">
+        <button id="galeri-geri" type="button" class="yuvarlak" aria-label="Önceki özellik"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m14.5 6-6 6 6 6"/></svg></button>
+        <button id="galeri-ileri" type="button" class="yuvarlak" aria-label="Sonraki özellik"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cizgi" d="m9.5 6 6 6-6 6"/></svg></button>
+      </div>
     </div>
   </section>
 
-  <section id="kurulum" class="wrap block">
-    <h2>Kurulum</h2>
-    <h3>Windows</h3>
-    <ol class="steps">
-      <li><strong>İndir.</strong> Yukarıdaki "Windows için indir" düğmesi kurulum dosyasını verir.</li>
-      <li><strong>Çalıştır.</strong> İndirilen <code>Agent Workspace-Setup</code> dosyasını aç.</li>
-      <li><strong>SmartScreen uyarısı.</strong> Dosya imzasız olduğu için Windows "Windows bilgisayarınızı korudu" diyebilir. <em>Ek bilgi</em> → <em>Yine de çalıştır</em> de.
-        <p class="note">Akıllı Uygulama Denetimi açıksa dosyayı tamamen engelleyebilir. Kapatmak için: Windows Güvenliği → Uygulama ve tarayıcı denetimi → Akıllı Uygulama Denetimi ayarları.</p>
-      </li>
-      <li><strong>Kurulum sihirbazı.</strong> İlk açılışta uygulama Git, Node.js, Claude Code ve GitHub CLI'ı tek tıkla kurar; her biri için önce onayını ister.</li>
-      <li><strong>Claude'a giriş yap.</strong> Claude Code kurulduktan sonra bir kez giriş yapman yeterli.</li>
-    </ol>
-    <h3>Linux (64-bit)</h3>
-    <ul class="plain">
-      <li><strong>Ubuntu, Debian, Mint:</strong> <code>.deb</code> dosyasını indir, indirdiğin klasörde <code>sudo apt install ./agent-workspace-*.deb</code> çalıştır.</li>
-      <li><strong>Diğer dağıtımlar:</strong> AppImage'ı indir, <code>chmod +x Agent-Workspace-*.AppImage</code> de ve çalıştır (<code>libfuse2</code> gerekebilir). Ubuntu 23.10 ve sonrasında <code>.deb</code>'i kullan.</li>
-      <li>Git ve Node.js'i dağıtımının paket yöneticisiyle kur (ör. <code>sudo apt install git nodejs</code>); Claude Code'u sihirbaz kurar.</li>
-      <li>Linux sürümü yeni; sorun görürsen aşağıdan bildir.</li>
-    </ul>
-    <h3>Gereksinimler</h3>
-    <ul class="plain">
-      <li>Windows 10 veya 11 ya da güncel bir Linux dağıtımı (64-bit)</li>
-      <li>İnternet bağlantısı</li>
-      <li>Claude ajanlarını kullanmak için bir Claude hesabı</li>
-    </ul>
-  </section>
-
-  <section id="surum-notlari" class="wrap block">
-    <h2>Sürüm notları</h2>
-    <div id="releases" aria-live="polite"><p class="muted">Yükleniyor…</p></div>
-  </section>
-
-  <section id="geri-bildirim" class="wrap block">
-    <h2>Geri bildirim</h2>
-    <p>Bir hata mı buldun, bir fikrin mi var? GitHub hesabınla bildirebilirsin.</p>
-    <div class="cta left">
-      <a class="btn" href="https://github.com/Batuhangulbahar/agent-workspace-site/issues/new?template=hata.yml">Hata bildir</a>
-      <a class="btn" href="https://github.com/Batuhangulbahar/agent-workspace-site/issues/new?template=oneri.yml">Öneri yap</a>
+  <section id="akis" class="bolum gri">
+    <div class="en orta">
+      <h2>Bir iş, baştan sona.</h2>
+      <p class="giris">Kaydırıcıyı sürükle, panonun nasıl ilerlediğini gör. Yönetici açık olduğu için görevleri kendisi başlatıyor ve onaylananları birleştiriyor.</p>
+      <div id="pano-secici" class="secici genis" style="--n:4" role="group" aria-label="Görevin aşaması">
+        <span class="secici-top" aria-hidden="true"></span>
+        <button type="button">Bekleyen</button><button type="button">Çalışan</button><button type="button">İnceleme</button><button type="button">Biten</button>
+      </div>
+      <div class="pencere pano"><img id="pano-resim" src="medya/pano/00.webp" width="1400" height="875" alt="Görev panosu: Bekleyen, Çalışan, İncelemede ve Biten sütunları. Seçilen aşama aşağıda anlatılıyor."></div>
+      <div id="pano-metin" class="pano-metin" aria-live="polite">
+        <p class="acik"><strong>Dört görev sırada.</strong> Her birinin çalışanı belli. Testler, sepet kodu bitmeden başlamaz.</p>
+        <p><strong>Üç ajan aynı anda çalışıyor.</strong> Her görev kendi git worktree'sinde. Ana kodun olduğu gibi duruyor.</p>
+        <p><strong>Patron değişiklikleri inceliyor.</strong> Sen de diff'i açıp bakabilir, birleştirebilir ya da atabilirsin.</p>
+        <p><strong>Hepsi ana kodda.</strong> Takılan bir iş olsaydı Yönetici onu bekletip sana haber verirdi.</p>
+      </div>
     </div>
-    <p class="muted">Uygulamanın içinde de "Geri bildirim gönder" düğmesi var; sürüm bilgisi kendiliğinden eklenir.</p>
+  </section>
+
+  <section class="bolum">
+    <div class="en">
+      <h2>Tek ajan yetmediğinde.</h2>
+      <div class="doseme">
+        <article class="tas zincir">
+          <div>
+            <h3>Ajan zinciri</h3>
+            <p>Bir görevde üç uzman sırayla çalışır. Her biri öncekinin işini devralır.</p>
+          </div>
+          <ol class="zincir-sira">
+            <li><img src="medya/karakter/yazilimci.png" alt="" width="96" height="96"><span>Yazılımcı</span></li>
+            <li><img src="medya/karakter/testci.png" alt="" width="96" height="96"><span>Testçi</span></li>
+            <li><img src="medya/karakter/inceleyici.png" alt="" width="96" height="96"><span>İnceleyici</span></li>
+          </ol>
+        </article>
+        <article class="tas">
+          <h3>Test ve önizleme</h3>
+          <p>Testler birleştirmeden önce çalışır. Önizleme paneli sonucu uygulamanın içinde gösterir.</p>
+        </article>
+        <article class="tas">
+          <h3>Zamanlanmış görevler</h3>
+          <p>Bir kez kur, iş zamanı gelince kendiliğinden başlasın.</p>
+        </article>
+        <article class="tas">
+          <h3>GitHub</h3>
+          <p>Issue'ları görev olarak içe aktar. Biten işi pull request olarak aç.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum gizlilik">
+    <div class="en orta">
+      <h2>Arada bizim sunucumuz yok.</h2>
+      <p class="giris">Görevlerin, hafızan ve çalışma klasörlerin kendi bilgisayarında durur. Uygulama bize hiçbir şey göndermez. Ajanlar ise, örneğin Claude Code, kendi hizmetlerine bağlanır.</p>
+    </div>
+  </section>
+
+  <section id="kurulum" class="bolum gri">
+    <div class="en dar">
+      <h2>Kurulum</h2>
+      <div id="kurulum-secici" class="secici" style="--n:2" role="group" aria-label="İşletim sistemi">
+        <span class="secici-top" aria-hidden="true"></span>
+        <button type="button">Windows</button><button type="button">Linux</button>
+      </div>
+
+      <div id="kur-windows">
+        <h3 class="gizli">Windows</h3>
+        <ol class="adimlar">
+          <li>
+            <h4>İndir ve çalıştır</h4>
+            <p>Kurulum dosyasını indir, sonra aç.</p>
+            <p><a class="dugme kucuk" data-indir="windows" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">Windows için indir</a></p>
+          </li>
+          <li>
+            <h4>Windows uyarırsa</h4>
+            <p>Dosya henüz imzalı değil, bu yüzden "Windows bilgisayarınızı korudu" yazısı çıkabilir. <strong>Ek bilgi</strong>'ye, sonra <strong>Yine de çalıştır</strong>'a bas.</p>
+            <details>
+              <summary>Dosya tamamen engellendi mi?</summary>
+              <p>Akıllı Uygulama Denetimi açık olabilir. Kapatmak için Windows Güvenliği'nde Uygulama ve tarayıcı denetimi bölümüne gir, Akıllı Uygulama Denetimi ayarlarını aç.</p>
+            </details>
+          </li>
+          <li>
+            <h4>Eksikleri sihirbaz kursun</h4>
+            <p>İlk açılışta Git, Node.js, Claude Code ve GitHub CLI tek tıkla kurulur. Her biri için önce onayın istenir.</p>
+          </li>
+          <li>
+            <h4>Claude'a giriş yap</h4>
+            <p>Claude Code kurulduktan sonra bir kez giriş yapman yeterli.</p>
+          </li>
+        </ol>
+      </div>
+
+      <div id="kur-linux">
+        <h3 class="gizli">Linux</h3>
+        <ol class="adimlar">
+          <li>
+            <h4>Paketini seç</h4>
+            <p>Ubuntu, Debian ve Mint için .deb, diğer dağıtımlar için AppImage. Ubuntu 23.10 ve sonrasında .deb kullan.</p>
+            <p class="yan-yana">
+              <a id="download-deb" class="dugme kucuk" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">.deb indir</a>
+              <a id="download-appimage" class="dugme kucuk ikincil" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases/latest">AppImage indir</a>
+            </p>
+          </li>
+          <li>
+            <h4>Kur</h4>
+            <p>İndirdiğin klasörde terminal aç.</p>
+            <pre><code>sudo apt install ./agent-workspace-*.deb</code></pre>
+            <p>AppImage için:</p>
+            <pre><code>chmod +x Agent-Workspace-*.AppImage
+./Agent-Workspace-*.AppImage</code></pre>
+            <p>AppImage açılmazsa <code>libfuse2</code> gerekebilir.</p>
+          </li>
+          <li>
+            <h4>Git ve Node.js'i ekle</h4>
+            <p>Dağıtımının paket yöneticisiyle kur. Claude Code'u uygulamadaki sihirbaz kurar.</p>
+            <pre><code>sudo apt install git nodejs</code></pre>
+          </li>
+        </ol>
+        <p class="kucuk-yazi">Linux sürümü yeni. Sorun görürsen <a href="#geri-bildirim">bize bildir</a>.</p>
+      </div>
+
+      <p class="gerek">Gerekenler: 64-bit Windows 10/11 ya da güncel bir Linux dağıtımı, internet bağlantısı ve Claude ajanları için bir Claude hesabı.</p>
+    </div>
+  </section>
+
+  <section id="surum-notlari" class="bolum">
+    <div class="en dar">
+      <h2>Sürüm notları</h2>
+      <div id="releases" aria-live="polite"><p class="soluk">Yükleniyor…</p></div>
+      <p><a class="ok" href="https://github.com/Batuhangulbahar/agent-workspace-site/releases">Bütün sürümler</a></p>
+    </div>
+  </section>
+
+  <section id="geri-bildirim" class="bolum son">
+    <div class="en orta">
+      <h2>Aklında ne var?</h2>
+      <p class="giris">Hata ya da fikir, ikisi de işe yarar. Uygulamadaki "Geri bildirim gönder" düğmesi sürüm bilgisini kendisi ekler. Buradan yazmak için GitHub hesabın olmalı.</p>
+      <div class="eylem">
+        <a class="dugme" href="https://github.com/Batuhangulbahar/agent-workspace-site/issues/new?template=hata.yml">Hata bildir</a>
+        <a class="ok" href="https://github.com/Batuhangulbahar/agent-workspace-site/issues/new?template=oneri.yml">Öneri yap</a>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer class="foot">
-  <div class="wrap">Piksel sanat: <a href="https://kenney.nl">Kenney</a> (CC0) · <span id="year">2026</span></div>
+<footer class="alt">
+  <div class="en">
+    <p>Piksel sanat: <a href="https://kenney.nl">Kenney</a> (CC0). Ekran görüntüleri uygulamanın 0.2.1 sürümünden, örnek bir projeyle alındı.</p>
+    <p>© <span id="year">2026</span> Agent Workspace</p>
+  </div>
 </footer>
+<script src="hareket.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
